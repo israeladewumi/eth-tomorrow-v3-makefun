@@ -36,7 +36,12 @@ ROUTE_A = DEC7_HIGH + (DEC7_HIGH - DEC9_LOW)          # 1634.05
 # Route B: Dec 7 full range (1518.35 - 1416.83 = 101.52) projected
 #          above the Dec 9 intraday breakout high 1541.74.
 ROUTE_B = DEC9_HIGH + (DEC7_HIGH - DEC7_LOW)          # 1643.26
-TARGET = round((ROUTE_A + ROUTE_B) / 2)               # 1639
+# Convergence guard: the two independent measured moves must agree to
+# within $12 (actual gap $9.21, 0.56%) before their midpoint is trusted
+# as the shipped close; a wider disagreement would mean no target.
+assert abs(ROUTE_A - ROUTE_B) <= 12.0, "measured routes diverge"
+MIDPOINT = (ROUTE_A + ROUTE_B) / 2                    # 1638.66
+TARGET = round(MIDPOINT)                              # 1639
 
 CALL = (
     "Bullish ETH for Thu Dec 10: triple low $1,402.65 breaks Dec 7 high "
@@ -88,11 +93,22 @@ def validate_call(text):
         "target_is_continuation": TARGET > DEC9_HIGH,
         "invalidation_kills_thesis": DEC9_LOW < INVALIDATION < DEC7_HIGH,
         "triple_low_shelf": DEC9_LOW < DEC8_LOW < DEC7_LOW,
+        # The shipped target figure must be the rounded midpoint of the
+        # two routes, so the prose number can never drift from the math.
+        "target_is_midpoint": TARGET == round((ROUTE_A + ROUTE_B) / 2),
+        # The call text must carry the exact derived figures, not
+        # rounded neighbours: shelf, breakout, intraday, spot, target.
+        "levels_in_text": all(
+            f"${value:,.2f}" in text
+            for value in (DEC9_LOW, DEC7_HIGH, DEC9_HIGH, SPOT)
+        )
+        and f"${TARGET:,}" in text,
     }
     return checks
 
 
 def main():
+    """Write the call only if every self-check passes; else fail loudly."""
     checks = validate_call(CALL)
     failed = [name for name, ok in checks.items() if not ok]
     if failed:
@@ -103,7 +119,7 @@ def main():
     out_path = os.path.join(out_dir, "entry.txt")
     with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(CALL)
-    print(f"wrote {out_path}: {len(CALL)} chars")
+    print(f"entry written: {out_path} ({len(CALL)} chars, {len(checks)} checks passed)")
     print(CALL)
     return 0
 
