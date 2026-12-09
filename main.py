@@ -1,28 +1,33 @@
 """ETH Tomorrow v3 entry: sharpest one-to-two sentence ETH price call.
 
-Build-time market structure (daily candles + 16:10Z spot, 2026-12-09):
-triple low near $1,402.65-$1,407.00 (Dec 7-9) resolved upward; Dec 9
-broke the Dec 7 high $1,518.35 intraday ($1,541.74) and held $1,523.84
-above it (+7.7% on the day), flipping the $1,507-$1,530 zone to support.
-The standing v2 bearish call (invalid above $1,465.99) was invalidated
-by this breakout. Catalyst inside the horizon: Wed 19:00Z FOMC dot plot
-(25bp hike ~95% priced, so the dots are the surprise), driving the
-Thu Dec 10 close.
+Mechanism: a Dec 7-9 triple low ($1,416.83 / $1,407.00 / $1,402.65)
+swept the same shelf three times without breaking, then Dec 9 resolved
+the base upward through the Dec 7 rejection high $1,518.35, printing
+$1,541.74 intraday and holding $1,523.84 (+7.7% on the day) at the
+16:10Z build snapshot. That hold flips the former ceiling into support
+and strands shorts placed against the base lows. Inside the horizon,
+the Wed 19:00Z FOMC dot plot is the trigger: a 25bp hike is ~95%
+priced, so the dots carry the surprise — dovish dots force short
+covering into the Thu Dec 10 close. The v2 bearish call (invalid above
+$1,465.99) died on this breakout and is not revivable.
 """
 
 import os
 import sys
 
-# Measured levels from daily OHLC, Dec 6-9 2026, plus 16:10Z Dec 9 spot.
-DEC6_HIGH = 1464.74
-DEC6_LOW = 1327.04
-DEC7_HIGH = 1518.35   # breakout level (prior rejection high)
-DEC7_LOW = 1416.83
+# --- Structure block: printed daily levels, Dec 6-9 2026 (UTC) -------
+# Each literal is a printed high/low, kept named so every derivation
+# below can be audited back to a specific candle print.
+DEC6_HIGH = 1464.74   # Dec 6 high: pre-base ceiling, context only
+DEC6_LOW = 1327.04    # Dec 6 low: capitulation print before the base
+DEC7_HIGH = 1518.35   # Dec 7 high: rejection high, later the breakout level
+DEC7_LOW = 1416.83    # Dec 7 low: first touch of the triple-low shelf
 DEC8_HIGH = 1467.20   # Dec 8 high: structural pivot inside the base
-DEC8_LOW = 1407.00
-DEC9_HIGH = 1541.74   # intraday breakout high
-DEC9_LOW = 1402.65    # triple-low shelf (Dec 7 low 1416.83, Dec 8 low 1407.00)
-SPOT = 1523.84        # 16:10Z Dec 9, holding above the breakout level
+DEC8_LOW = 1407.00    # Dec 8 low: second touch of the shelf
+DEC9_HIGH = 1541.74   # Dec 9 intraday high: the breakout print itself
+DEC9_LOW = 1402.65    # Dec 9 low: third touch, completes the triple low
+SPOT = 1523.84        # 16:10Z Dec 9 spot: holding above DEC7_HIGH
+# --- End structure block -----------------------------------------------
 
 # Two converging measured-move routes to the Dec 10 close target:
 # Route A: Dec 7-9 base height (1518.35 - 1402.65 = 115.70) projected
